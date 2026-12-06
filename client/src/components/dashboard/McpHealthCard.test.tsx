@@ -226,6 +226,25 @@ describe("McpHealthCard", () => {
     expect(screen.getByText("Redis")).toBeInTheDocument();
   });
 
+  it.each([
+    {},
+    { ...healthyInfo, settings: undefined },
+    { ...healthyInfo, database: undefined },
+    { ...healthyInfo, redis: undefined },
+    { ...healthyInfo, database: null },
+    { ...healthyInfo, redis: { reachable: "true" } },
+  ])("keeps the card visible when /version is malformed: %j", (payload) => {
+    mockUseAuth.mockReturnValue({
+      hasPermission: (perm: string) => perm === "admin.system_config",
+    } as unknown as ReturnType<typeof useAuth>);
+    mockServers({ servers: [makeServer({ name: "healthy-server", reachable: true })] });
+    mockHealth(payload as VersionInfo);
+    renderWithProviders(<McpHealthCard />);
+    expect(screen.getByText("healthy-server")).toBeInTheDocument();
+    expect(screen.queryByText("PostgreSQL")).not.toBeInTheDocument();
+    expect(screen.queryByText("Redis")).not.toBeInTheDocument();
+  });
+
   it("shows a footer placeholder while /version is loading for an admin", () => {
     mockUseAuth.mockReturnValue({
       hasPermission: (perm: string) => perm === "admin.system_config",

@@ -67,6 +67,14 @@ const SEGMENT_MESSAGE_ID: Record<SummarySegment["kind"], string> = {
  */
 function FooterChips({ data }: { data: VersionInfo }) {
   const intl = useIntl();
+  // Diagnostics come from the network. A malformed response must not hide the roster.
+  if (
+    typeof data?.settings?.cache_type !== "string" ||
+    typeof data?.database?.reachable !== "boolean" ||
+    typeof data?.redis?.reachable !== "boolean"
+  ) {
+    return null;
+  }
   const redisConfigured = isRedisConfigured(data);
 
   return (
